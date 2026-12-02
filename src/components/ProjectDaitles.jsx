@@ -111,6 +111,7 @@ const ProjectDaitles = ({ user, onBack }) => {
     const [subscription, setSubscription] = useState(null);
     const [subscriptionLoading, setSubscriptionLoading] = useState(true);
     const [downloadingProjectId, setDownloadingProjectId] = useState(null);
+    const [isProfilePreviewOpen, setIsProfilePreviewOpen] = useState(false);
     const attemptedProjectResolutions = useRef(new Set());
     const attemptedProfileResolution = useRef(false);
     const itemsPerPage = 9;
@@ -277,6 +278,22 @@ const ProjectDaitles = ({ user, onBack }) => {
 
     const planName = subscriptionLoading ? 'Loading…' : getActivePlanName(subscription);
 
+    useEffect(() => {
+        if (!isProfilePreviewOpen) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') setIsProfilePreviewOpen(false);
+        };
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isProfilePreviewOpen]);
+
     const handleRange = (startDate, endDate) => {
         console.log("startDate", startDate);
         console.log("endDate", endDate);
@@ -293,30 +310,87 @@ const ProjectDaitles = ({ user, onBack }) => {
                     </div>
                     <button className="back-btn" onClick={() => onBack()}><img src="./images/btn-back.svg" className="arrow-back" /> Back</button>
                 </div>
-                <div className="nameBlock-user">
-                    <img
-                        src={profileImageSrc}
-                        alt="User profile"
-                        onError={(event) => {
-                            event.currentTarget.onerror = null;
-                            event.currentTarget.src = './images/images/no-profile-picture.svg';
-                        }}
-                        style={{ objectFit: 'cover', borderRadius: '50%' }}
-                    />
-                    <div className="details-user project-owner-details">
-                        <div className="details-top">
-                            <p>{userDaitles?.name}</p>
-                            <button
-                                type="button"
-                                title={planName}
-                            >
-                                {planName}
-                            </button>
+                <div className="project-owner-card">
+                    <button
+                        type="button"
+                        className="project-owner-avatar-button"
+                        aria-label={`Open ${userDaitles?.name || 'user'} profile picture`}
+                        onClick={() => setIsProfilePreviewOpen(true)}
+                    >
+                        <img
+                            src={profileImageSrc}
+                            alt="User profile"
+                            className="project-owner-avatar"
+                            onError={(event) => {
+                                event.currentTarget.onerror = null;
+                                event.currentTarget.src = './images/images/no-profile-picture.svg';
+                            }}
+                        />
+                    </button>
+                    <div className="project-owner-content">
+                        <div className="project-owner-heading">
+                            <div className="project-owner-identity">
+                                <p className="project-owner-eyebrow">Account owner</p>
+                                <h3 className="project-owner-name">{userDaitles?.name || 'Unknown user'}</h3>
+                            </div>
+                            <div className="project-owner-subscription">
+                                <span className="project-owner-subscription-label">Subscription</span>
+                                <span
+                                    className={`project-owner-plan ${planName === 'Free' ? 'is-free' : ''} ${subscriptionLoading ? 'is-loading' : ''}`}
+                                    title={planName}
+                                >
+                                    <span className="project-owner-plan-dot" aria-hidden="true" />
+                                    <span>{planName}</span>
+                                </span>
+                            </div>
                         </div>
-                        {userDaitles?.phone && <p className="details-of-user">{userDaitles?.phone}</p>}
-                        <p className="details-of-user">{userDaitles?.email}</p>
+                        <div className="project-owner-contact-grid">
+                            <div className="project-owner-contact">
+                                <span className="project-owner-contact-label">Phone</span>
+                                <span className="project-owner-contact-value">{userDaitles?.phone || 'Not provided'}</span>
+                            </div>
+                            <div className="project-owner-contact">
+                                <span className="project-owner-contact-label">Email</span>
+                                <span className="project-owner-contact-value">{userDaitles?.email || 'Not provided'}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                {isProfilePreviewOpen && (
+                    <div
+                        className="profile-image-lightbox"
+                        role="presentation"
+                        onClick={() => setIsProfilePreviewOpen(false)}
+                    >
+                        <div
+                            className="profile-image-lightbox-content"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={`${userDaitles?.name || 'User'} profile picture`}
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <button
+                                type="button"
+                                className="profile-image-lightbox-close"
+                                aria-label="Close profile picture"
+                                title="Close"
+                                onClick={() => setIsProfilePreviewOpen(false)}
+                            >
+                                ×
+                            </button>
+                            <img
+                                src={profileImageSrc}
+                                alt={`${userDaitles?.name || 'User'} profile`}
+                                className="profile-image-lightbox-image"
+                                onError={(event) => {
+                                    event.currentTarget.onerror = null;
+                                    event.currentTarget.src = './images/images/no-profile-picture.svg';
+                                }}
+                            />
+                        </div>
+                    </div>
+                )}
 
                 <div className="table-content">
                     <div className="content-header">
