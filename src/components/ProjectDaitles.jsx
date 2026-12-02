@@ -303,13 +303,12 @@ const ProjectDaitles = ({ user, onBack }) => {
                         }}
                         style={{ objectFit: 'cover', borderRadius: '50%' }}
                     />
-                    <div className="details-user">
+                    <div className="details-user project-owner-details">
                         <div className="details-top">
                             <p>{userDaitles?.name}</p>
                             <button
                                 type="button"
                                 title={planName}
-                                style={{ width: 'auto', minWidth: '53px', padding: '0 8px', whiteSpace: 'nowrap' }}
                             >
                                 {planName}
                             </button>

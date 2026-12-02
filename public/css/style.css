@@ -830,6 +830,8 @@
 
 .nameBlock-user {
   width: 326px;
+  max-width: 100%;
+  box-sizing: border-box;
   height: auto;
   padding: 20px;
   gap: 14px;
@@ -954,6 +956,38 @@
 .details-top button:hover {
   background-color: #fff;
   color: #094271;
+}
+
+.project-owner-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-owner-details .details-top {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.project-owner-details .details-top p,
+.project-owner-details .details-of-user {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.project-owner-details .details-top button {
+  width: auto;
+  min-width: 53px;
+  max-width: 100%;
+  height: auto;
+  min-height: 22px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.2;
 }
 
 .details-of-user {
