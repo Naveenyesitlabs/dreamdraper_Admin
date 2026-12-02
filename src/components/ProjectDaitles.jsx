@@ -88,7 +88,7 @@ const make4KJpeg = async (source, projectName) => {
     const link = document.createElement('a');
     const safeName = String(projectName || 'project').replace(/[<>:"/\\|?*\x00-\x1F]/g, '_').trim() || 'project';
     link.href = objectUrl;
-    link.download = `${safeName}-4k.jpg`;
+    link.download = `${safeName}-DD.jpg`;
     document.body.appendChild(link);
     link.click();
     link.remove();
