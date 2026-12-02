@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import ProjectDaitles from '../components/ProjectDaitles';
 import MyPicker from '../components/commanComponents/MyPicker';
 import Pagination from '../components/commanComponents/Pagination';
 import SearchBox from '../components/table/SearchBox';
 import useTableSort from '../hooks/useTableSort';
+import { getAllProjectByUserID } from '../redux/admin/Api';
 import { fetchAllUserByProject } from '../redux/admin/slices/projectManagemetSlice';
 import { formatDateUSA } from '../utils/healper/dateHelper';
+import { isActiveProject } from '../utils/projectStatus';
 
 const getTimeAgo = (timestamp) => {
     const now = new Date();
@@ -34,6 +36,9 @@ const ProjectManagement = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [dateRange, setDateRange] = useState({ startDate: null, endDate: null });
     const [currentPage, setCurrentPage] = useState(1);
+    const [activeProjectCounts, setActiveProjectCounts] = useState({});
+    const pendingProjectCountIds = useRef(new Set());
+    const resolvedProjectCountIds = useRef(new Set());
     const itemsPerPage = 10;
     useEffect(() => {
         if (hasFetched.current) return;
@@ -51,9 +56,24 @@ const ProjectManagement = () => {
         let filtered = [...list];
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
-            filtered = filtered.filter(item =>
-                item?.name?.toLowerCase().includes(term)
-            );
+            filtered = filtered.filter((item) => {
+                const currentCount = activeProjectCounts[item.id];
+                const lastActive = item?.is_login == 1
+                    ? 'Active Now'
+                    : (item?.last_active ? getTimeAgo(item.last_active) : '');
+                const searchableValues = [
+                    ...Object.entries(item || {})
+                        .filter(([key, value]) => key !== 'no_of_projects' && value != null && ['string', 'number', 'boolean'].includes(typeof value))
+                        .map(([, value]) => value),
+                    typeof currentCount === 'number' ? currentCount : null,
+                    item?.last_modified ? formatDateUSA(item.last_modified, true) : '',
+                    item?.last_active ? formatDateUSA(item.last_active, true) : '',
+                    lastActive,
+                ];
+                return searchableValues.some((value) =>
+                    String(value ?? '').toLowerCase().includes(term)
+                );
+            });
         }
         if (dateRange.startDate && dateRange.endDate) {
             const start = new Date(dateRange.startDate).setHours(0, 0, 0, 0);
@@ -63,13 +83,75 @@ const ProjectManagement = () => {
                 return itemDate >= start && itemDate <= end;
             });
         }
-        setFilteredData(filtered);
-        setCurrentPage(1)
+        setFilteredData((current) => {
+            const sameRows = current.length === filtered.length &&
+                current.every((item, index) => item === filtered[index]);
+            return sameRows ? current : filtered;
+        });
+    }, [allUsers, searchTerm, dateRange, activeProjectCounts]);
+
+    useEffect(() => {
+        setCurrentPage(1);
     }, [allUsers, searchTerm, dateRange]);
 
     const totalItems = filteredData?.length;
     const startIndex = (currentPage - 1) * itemsPerPage;
-    const currentItems = filteredData.slice(startIndex, startIndex + itemsPerPage);
+    const currentItems = useMemo(
+        () => filteredData.slice(startIndex, startIndex + itemsPerPage),
+        [filteredData, startIndex, itemsPerPage]
+    );
+    useEffect(() => {
+        const usersToCount = currentItems.filter((item) => {
+            const id = String(item.id);
+            return !resolvedProjectCountIds.current.has(id) && !pendingProjectCountIds.current.has(id);
+        });
+        if (usersToCount.length === 0) return;
+
+        usersToCount.forEach((item) => pendingProjectCountIds.current.add(String(item.id)));
+        setActiveProjectCounts((current) => {
+            const next = { ...current };
+            usersToCount.forEach((item) => { next[item.id] = 'loading'; });
+            return next;
+        });
+
+        let cancelled = false;
+        Promise.all(usersToCount.map(async (item) => {
+            try {
+                const response = await getAllProjectByUserID({ id: item.id });
+                const projects = Array.isArray(response.data?.data?.projects) ? response.data.data.projects : [];
+                return { id: String(item.id), count: projects.filter(isActiveProject).length };
+            } catch {
+                return { id: String(item.id), count: null };
+            }
+        })).then((counts) => {
+            if (cancelled) return;
+            counts.forEach(({ id }) => {
+                pendingProjectCountIds.current.delete(id);
+                resolvedProjectCountIds.current.add(id);
+            });
+            setActiveProjectCounts((current) => ({
+                ...current,
+                ...Object.fromEntries(counts.map(({ id, count }) => [id, count])),
+            }));
+        });
+
+        return () => {
+            cancelled = true;
+            const cancelledIds = usersToCount
+                .map((item) => String(item.id))
+                .filter((id) => pendingProjectCountIds.current.has(id));
+            cancelledIds.forEach((id) => pendingProjectCountIds.current.delete(id));
+            if (cancelledIds.length > 0) {
+                setActiveProjectCounts((current) => {
+                    const next = { ...current };
+                    cancelledIds.forEach((id) => {
+                        if (next[id] === 'loading') delete next[id];
+                    });
+                    return next;
+                });
+            }
+        };
+    }, [currentItems]);
 
     const handleBack = () => {
         setSelectedUser(null)
@@ -94,7 +176,7 @@ const ProjectManagement = () => {
                                     <img src="./images/search.svg" className="magnify" />
                                     <input type="text" placeholder="Search User Name" className="search-content" onChange={(e) => setSearchTerm(e.target.value)} />
                                 </div> */}
-                                <SearchBox search={searchTerm} setSearch={setSearchTerm} placeholder="Search Project" />
+                                <SearchBox search={searchTerm} setSearch={setSearchTerm} placeholder="Search all table data" />
                                 <div className="content-right">
                                     {/* <img className="datepicker" src="./images/datepicker.svg" /> */}
                                     <MyPicker handleDateFilter={handleRange} />
@@ -133,7 +215,11 @@ const ProjectManagement = () => {
                                                         <tr key={index}>
                                                             <td>{startIndex + index + 1}</td>
                                                             <td>{user.name}</td>
-                                                            <td>{user.no_of_projects}</td>
+                                                            <td>
+                                                                {activeProjectCounts[user.id] === 'loading'
+                                                                    ? '…'
+                                                                    : (activeProjectCounts[user.id] ?? '—')}
+                                                            </td>
                                                             <td>
                                                                 {/* <p className="timendate">
                                                                     {user.last_modified

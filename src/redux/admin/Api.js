@@ -11,6 +11,13 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_LOCAL_BACKEND_URL,
 });
 
+// The public project details endpoint returns signed URLs for blob-backed
+// blueprint and profile images. Keep this client unauthenticated so the
+// endpoint can serve its public shared-project response to the admin panel.
+const publicProjectAPI = axios.create({
+  baseURL: import.meta.env.VITE_LOCAL_BACKEND_URL,
+});
+
 API.interceptors.request.use((config) => {
   const token = JSON.parse(localStorage.getItem("dreamDrapperAminToken"));
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -75,6 +82,7 @@ export const convertSvgImage = (formData) => API.post(
 // project manager
 export const getUserByProject = () => API.get('/admin/users')
 export const getAllProjectByUserID = (formData) => API.post('/admin/users-project', formData);
+export const getProjectAssetDetails = (formData) => publicProjectAPI.post('/designe/project-datiles', formData);
 
 //Tutorial & Media
 export const getAllTurorialCategory = () => API.get('/admin/all-tutorial-category')
