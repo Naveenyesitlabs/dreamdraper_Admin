@@ -668,6 +668,112 @@
   box-shadow: 3px 0 5px rgba(0, 0, 0, 0.08);
 }
 
+/* Keep the project owner identifiers visible while the table is scrolled. */
+.project-management-table {
+  --project-serial-width: 54px;
+  --project-owner-width: 162px;
+}
+
+.project-management-table th:nth-child(1),
+.project-management-table td:nth-child(1),
+.project-management-table th:nth-child(2),
+.project-management-table td:nth-child(2) {
+  box-sizing: border-box;
+  position: sticky;
+}
+
+.project-management-table th:nth-child(1),
+.project-management-table td:nth-child(1) {
+  width: var(--project-serial-width);
+  min-width: var(--project-serial-width);
+  max-width: var(--project-serial-width);
+  left: 0;
+}
+
+.project-management-table th:nth-child(2),
+.project-management-table td:nth-child(2) {
+  width: var(--project-owner-width);
+  min-width: var(--project-owner-width);
+  max-width: var(--project-owner-width);
+  left: var(--project-serial-width);
+}
+
+.project-management-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #094271;
+}
+
+.project-management-table tbody td:nth-child(1),
+.project-management-table tbody td:nth-child(2) {
+  z-index: 3;
+  background: #fff;
+}
+
+.project-management-table thead th:nth-child(1),
+.project-management-table thead th:nth-child(2) {
+  z-index: 7;
+}
+
+.project-management-table tbody td:nth-child(2),
+.project-management-table thead th:nth-child(2) {
+  box-shadow: 3px 0 5px rgba(0, 0, 0, 0.08);
+}
+
+/* Keep the user row identifier and profile column visible while scrolling. */
+.user-management-table {
+  --user-serial-width: 54px;
+  --user-profile-width: 162px;
+}
+
+.user-management-table th:nth-child(1),
+.user-management-table td:nth-child(1),
+.user-management-table th:nth-child(2),
+.user-management-table td:nth-child(2) {
+  box-sizing: border-box;
+  position: sticky;
+}
+
+.user-management-table th:nth-child(1),
+.user-management-table td:nth-child(1) {
+  width: var(--user-serial-width);
+  min-width: var(--user-serial-width);
+  max-width: var(--user-serial-width);
+  left: 0;
+}
+
+.user-management-table th:nth-child(2),
+.user-management-table td:nth-child(2) {
+  width: var(--user-profile-width);
+  min-width: var(--user-profile-width);
+  max-width: var(--user-profile-width);
+  left: var(--user-serial-width);
+}
+
+.user-management-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #094271;
+}
+
+.user-management-table tbody td:nth-child(1),
+.user-management-table tbody td:nth-child(2) {
+  z-index: 3;
+  background: #fff;
+}
+
+.user-management-table thead th:nth-child(1),
+.user-management-table thead th:nth-child(2) {
+  z-index: 7;
+}
+
+.user-management-table tbody td:nth-child(2),
+.user-management-table thead th:nth-child(2) {
+  box-shadow: 3px 0 5px rgba(0, 0, 0, 0.08);
+}
+
 .pagination {
   display: flex;
   justify-content: center;

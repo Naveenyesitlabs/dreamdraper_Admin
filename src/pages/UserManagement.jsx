@@ -48,10 +48,23 @@ const UserManagement = () => {
         const users = Array.isArray(allUser) ? allUser : [];
         let filtered = [...users];
         if (search) {
-            const term = search.toLowerCase();
-            filtered = filtered.filter(item =>
-                item?.name?.toLowerCase().includes(term)
-            );
+            const term = search.trim().toLowerCase();
+            filtered = filtered.filter((item) => {
+                const searchableValues = [
+                    item?.name,
+                    item?.username,
+                    item?.email,
+                    item?.phone,
+                    item?.address,
+                    item?.state,
+                    item?.createdAt,
+                    formatDateUSA(item?.createdAt),
+                    item?.is_active == 1 ? 'Active' : 'Inactive',
+                ];
+                return searchableValues.some((value) =>
+                    String(value ?? '').toLowerCase().includes(term)
+                );
+            });
         }
         if (searchTearm == 'Active') {
             filtered = filtered.filter(item => item.is_active == 1);
@@ -167,7 +180,7 @@ const UserManagement = () => {
 
                     <div className="table-content">
                         <div className="content-header">
-                            <SearchBox search={search} setSearch={setSearch} placeholder="Search User" />
+                            <SearchBox search={search} setSearch={setSearch} placeholder="Search name, username, email, phone, address" />
                             <div className="content-right">
                                 <div className="dropdown">
                                     {/* <div className="status-btn"
@@ -198,7 +211,7 @@ const UserManagement = () => {
                         </div>
                         <div className="table-container">
                             <div className="scroll-table">
-                                <table ref={tableRef} className="custom-table">
+                                <table ref={tableRef} className="custom-table user-management-table">
                                     <thead>
                                         <tr>
                                             <th>S.No.</th>

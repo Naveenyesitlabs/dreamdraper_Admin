@@ -184,7 +184,7 @@ const ProjectManagement = () => {
                             </div>
                             <div className="table-container">
                                 <div className="scroll-table">
-                                    <table ref={tableRef} className="custom-table">
+                                    <table ref={tableRef} className="custom-table project-management-table">
                                         <thead>
                                             <tr>
                                                 <th>S.No.</th>
